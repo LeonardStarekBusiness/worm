@@ -4,11 +4,10 @@
 #include <string_view>
 
 namespace worm::parse::keywords {
-inline constexpr std::string_view func_decl {"func"};
-inline constexpr std::string_view condition {"if"};
+constexpr std::string_view func_decl {"func"};
+constexpr std::string_view condition {"if"};
 /* It must hold that `is_identifier_char(vararg[0]) == true` */
-inline constexpr std::string_view vararg {"vararg"};
-inline constexpr std::string_view assignment {"="};
+constexpr std::string_view vararg {"vararg"};
 } // namespace worm::parse::keywords
 
 #endif // WORM_PARSE_KEYWORDS_H

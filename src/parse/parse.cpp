@@ -4,11 +4,8 @@
 #include <cctype>
 #include <charconv>
 #include <cstddef>
-#include <format>
-#include <string>
 #include <string_view>
 #include <system_error>
-#include <utility>
 #include <vector>
 
 #include "worm/errors/err_info.h"
@@ -71,6 +68,25 @@ std::size_t param_len(std::string_view sv, bool variadic) {
   } else {
     return 0;
   }
+}
+
+Construct determine_construct(std::string_view line) {
+  if (line.empty()) {
+    return Construct::Statement;
+  }
+
+  static const std::pair<const std::string_view, const Construct> map[] {
+    {keywords::condition, Construct::Condition},
+    {keywords::func_decl, Construct::FuncDecl}
+  };
+
+  for (const auto& [keyword, construct] : map) {
+    if (util::string::contains_keyword(keyword, line)) {
+      return construct;
+    }
+  }
+
+  return Construct::Statement;
 }
 
 bool is_identifier_char(char ch) {
@@ -191,33 +207,5 @@ std::pair<std::size_t, std::size_t> vararg_len(std::string_view sv) {
   }
 
   return {len, parsed_idx};
-}
-
-std::pair<std::string, std::string> parse_assignment(const std::string& s) {
-  auto pos {util::string::find_not_quoted(keywords::assignment, s)};
-  if (pos == std::string::npos) {
-    throw ParseError {errors::ErrInfo {
-      .msg = {std::format(
-        "Operating on input: \"{}\"\n"
-        "Error parsing assignment: not an assignment!",
-        s
-      )},
-    }};
-  }
-
-  auto dt_pos {static_cast<std::string::difference_type>(pos)};
-  std::string lhs {std::string {s.begin(), s.begin() + dt_pos}};
-  std::string rhs {std::string {s.begin() + dt_pos + 1, s.end()}};
-
-  if (rhs.find(keywords::assignment) != std::string::npos) {
-    throw ParseError {errors::ErrInfo {
-      .msg = {"Error parsing assignment: multi-assignments not allowed!"},
-    }};
-  }
-
-  util::string::trim(lhs);
-  util::string::trim(rhs);
-
-  return {lhs, rhs};
 }
 } // namespace worm::parse
