@@ -10,16 +10,6 @@
 
 namespace worm::parse {
 /*
- * Reads the given line and determines the exact construct of the line
- *
- * Edge cases:
- * Should ignore empty lines
- *
- * @return: Returns an enum type that specifies the type of construct; it's value is
- * intended to be used at the callsite to choose how the parser should proceed
- */
-[[nodiscard]] Construct determine_construct(std::string_view);
-/*
  * @return: Returns `true` if given char can legally appear in
  * a .worm function signature, otherwise returns `false`
  */
@@ -99,5 +89,16 @@ namespace worm::parse {
  * vararg[5], next_param -> `vararg_len()` would be {9, 5}
  */
 [[nodiscard]] std::pair<std::size_t, std::size_t> vararg_len(std::string_view);
+/*
+ * Splits the left-hand-side and right-hand-side of an assignment into two parts
+ *
+ * @return: Returns the left hand side and right hand side as pair
+ *
+ * @throw: Throws `worm::parse::ParseError` if the assignment cannot be uniquely
+ * determined
+ */
+[[nodiscard]] std::pair<std::string, std::string> parse_assignment(
+  const std::string&
+);
 } // namespace worm::parse
 #endif // WORM_PARSE_PARSE_H

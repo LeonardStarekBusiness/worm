@@ -90,8 +90,19 @@ void Interpreter::run() {
         continue;
       }
 
-      switch (parse::determine_construct(line)) {
-        case Construct::FuncDecl: {
+      switch (parse::construct::determine_construct(line)) {
+        case parse::construct::Construct::Assignment: {
+          auto [lhs, rhs] = parse::parse_assignment(line);
+          switch (parse::construct::determine_construct(rhs)) {
+            case parse::construct::Construct::Statement: vars[lhs] = rhs; break;
+            default:
+              throw errors::InterpreterError {errors::ErrInfo {
+                .msg {"Not yet implemented!"},
+              }};
+          }
+          break;
+        }
+        case parse::construct::Construct::FuncDecl: {
           std::vector func_def_lines {line};
           std::size_t base_indent_lvl {indent_lvl};
 
@@ -110,7 +121,7 @@ void Interpreter::run() {
           functions::def_func(func_def_lines);
           break;
         }
-        case Construct::Statement: {
+        case parse::construct::Construct::Statement: {
           functions::substitute_execute(line, vars);
           break;
         }
