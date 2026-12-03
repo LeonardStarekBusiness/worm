@@ -14,7 +14,21 @@ inline std::set<std::string> malicious_cmds {
   "shady_cmd",
 };
 
-void populate_blacklist(const std::string& config_path, bool allow_all = false);
+/*
+ * Reads the contents in @file `cfg_path` and adjusts blacklisted/whitelisted shell
+ * commands accordingly
+ * If any file cannot be opened, it is ignored (no error thrown)
+ *
+ * @param: `blacklist` is a boolean that decides whether read inputs are blacklisted 
+ * or whitelisted
+ *
+ * @throw: Throws if @param `cur_file_name` is equal to one of the blacklisted scripts
+ */
+void populate_blacklist(
+  const std::string& cfg_path,
+  const std::string& cur_file_name,
+  bool blacklist
+);
 /*
  * Assumes the input was safety-checked.
  *
