@@ -1,0 +1,19 @@
+x = `echo $PWD`
+print("Executing \"echo $PWD\": ")
+println(x)
+
+cat_bs = `cat bs`
+print("Executing \"cat bs\": ")
+println(cat_bs)
+
+cat_actual = `cat README.md`
+print("Executing \"cat README.md\": ")
+println(cat_actual)
+
+uname = `uname -r`
+print("Executing \"uname -r\": ")
+println(uname)
+
+mal = `shady_cmd -f delete everything`
+print("Executing \"shady_cmd -f delete everything\": ")
+println(mal)

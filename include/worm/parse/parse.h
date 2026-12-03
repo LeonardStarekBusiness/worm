@@ -6,8 +6,6 @@
 #include <string_view>
 #include <vector>
 
-#include "worm/parse/construct.h"
-
 namespace worm::parse {
 /*
  * @return: Returns `true` if given char can legally appear in

@@ -1,5 +1,6 @@
 #include "worm/interpreter.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <exception>
 #include <fstream>
@@ -13,6 +14,8 @@
 #include "worm/functions/functions.h"
 #include "worm/parse/construct.h"
 #include "worm/parse/parse.h"
+#include "worm/parse/types.h"
+#include "worm/shell/shell.h"
 #include "worm/util/string.h"
 
 namespace worm {
@@ -93,8 +96,28 @@ void Interpreter::run() {
       switch (parse::construct::determine_construct(line)) {
         case parse::construct::Construct::Assignment: {
           auto [lhs, rhs] = parse::parse_assignment(line);
+          if (!std::all_of(lhs.begin(), lhs.end(), parse::is_identifier_char)) {
+            throw errors::InterpreterError {errors::ErrInfo {
+              .msg {"Error for assignment: left hand side contains invalid chars!"}
+            }};
+          }
+
           switch (parse::construct::determine_construct(rhs)) {
-            case parse::construct::Construct::Statement: vars[lhs] = rhs; break;
+            case parse::construct::Construct::Expression: {
+              auto it {vars.find(rhs)};
+              if (it != vars.end()) {
+                vars[lhs] = it->second;
+              } else {
+                vars[lhs] = rhs;
+              }
+
+              break;
+            }
+            case parse::construct::Construct::ShellCmd: {
+              rhs = util::string::strip_circumfix(rhs, parse::types::shell_cmd_delim);
+              vars[lhs] = shell::execute({rhs});
+              break;
+            }
             default:
               throw errors::InterpreterError {errors::ErrInfo {
                 .msg {"Not yet implemented!"},

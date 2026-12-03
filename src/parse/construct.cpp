@@ -1,9 +1,12 @@
 #include "worm/parse/construct.h"
 
+#include <string>
 #include <string_view>
 #include <utility>
 
 #include "worm/parse/keywords.h"
+#include "worm/parse/parse.h"
+#include "worm/parse/types.h"
 #include "worm/util/string.h"
 
 namespace worm::parse::construct {
@@ -17,7 +20,11 @@ Construct determine_construct(std::string_view line) {
   };
 
   if (line.empty()) {
-    return Construct::Statement;
+    return Construct::Expression;
+  }
+
+  if (line[0] == types::shell_cmd_delim && line.ends_with(types::shell_cmd_delim)) {
+    return Construct::ShellCmd;
   }
 
   static const Triplet map[] {
@@ -32,7 +39,7 @@ Construct determine_construct(std::string_view line) {
     }
   }
 
-  if (is_statement(line).first) {
+  if (!parse_statement(line).first.empty()) {
     return Construct::Statement;
   }
 
@@ -40,6 +47,22 @@ Construct determine_construct(std::string_view line) {
 }
 
 std::pair<std::string_view, std::string_view> parse_statement(std::string_view line) {
-  // TODO: Implement
+  auto trimmed {util::string::trimmed_view(line)};
+  if (trimmed.size() < 3 || trimmed[0] == '(') {
+    return {"", ""};
+  }
+
+  auto open_pos {trimmed.find('(')};
+  if (
+    open_pos == std::string::npos || trimmed[trimmed.size() - 1] != ')'
+    || !std::all_of(trimmed.begin(), trimmed.begin() + open_pos, is_identifier_char)
+  ) {
+    return {"", ""};
+  }
+
+  return {
+    {trimmed.begin(), trimmed.begin() + open_pos},
+    {trimmed.begin() + open_pos + 1, trimmed.end() - 1}
+  };
 }
 } // namespace worm::parse::construct

@@ -12,7 +12,6 @@
 #include <vector>
 
 #include "worm/errors/err_info.h"
-#include "worm/parse/construct.h"
 #include "worm/parse/keywords.h"
 #include "worm/parse/parse_error.h"
 #include "worm/parse/types.h"

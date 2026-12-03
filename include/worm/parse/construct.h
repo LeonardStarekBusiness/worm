@@ -25,7 +25,9 @@ enum class Construct {
  * intended to be used at the callsite to choose how the parser should proceed
  */
 [[nodiscard]] Construct determine_construct(std::string_view);
-[[nodiscard]] std::pair<bool, std::string_view> is_statement(std::string_view);
+[[nodiscard]] std::pair<std::string_view, std::string_view> parse_statement(
+  std::string_view
+);
 } // namespace worm::parse::construct
 
 #endif // WORM_PARSE_CONSTRUCT_H

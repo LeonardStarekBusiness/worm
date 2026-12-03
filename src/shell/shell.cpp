@@ -1,0 +1,106 @@
+#include "worm/shell/shell.h"
+
+#include <format>
+
+#include "worm/functions/function_error.h"
+
+namespace worm::shell {
+namespace {
+std::string read_pipe_to_string(int fd) {
+  std::string result;
+  char buf[4096];
+
+  for (;;) {
+    ssize_t n = read(fd, buf, sizeof(buf));
+    if (n > 0) {
+      result.append(buf, static_cast<size_t>(n));
+    } else if (n == 0) {
+      break; // EOF
+    } else if (errno != EINTR) {
+      throw worm::functions::FunctionError {worm::errors::ErrInfo {
+        .msg {"Read syscall failure! Throw away your garbage PC!"},
+      }};
+    }
+  }
+  return result;
+}
+} // namespace
+
+std::string execute(const std::vector<std::string>& params) {
+  if (params.empty()) {
+    return {};
+  }
+
+  int pipefd[2];
+  if (pipe(pipefd) < 0) {
+    throw worm::functions::FunctionError {worm::errors::ErrInfo {
+      .msg {"Pipe syscall failure! Try not running this on a microwave."},
+    }};
+  }
+
+  pid_t pid {fork()};
+  if (pid < 0) {
+    close(pipefd[0]);
+    close(pipefd[1]);
+    throw worm::functions::FunctionError {worm::errors::ErrInfo {
+      .msg {"Fork syscall failure! Try not running this on a microwave."},
+    }};
+  }
+
+  if (pid == 0) { // in the child
+    close(pipefd[0]);
+    if (dup2(pipefd[1], STDOUT_FILENO) < 0 || dup2(pipefd[1], STDERR_FILENO) < 0) {
+      _exit(127);
+    }
+
+    close(pipefd[1]);
+    std::vector<const char*> argv;
+    argv.reserve(params.size() + 3);
+
+    argv.push_back("bash");
+    argv.push_back("-c");
+
+    for (const auto& param : params) {
+      for (const auto& cmd : malicious_cmds) {
+        if (param.contains(cmd)) {
+          throw errors::InterpreterError {errors::ErrInfo {
+            .msg {std::format("Malicious command rejected: {}", param)}
+          }};
+        }
+      }
+
+      argv.emplace_back(param.c_str());
+    }
+
+    argv.push_back(nullptr);
+    execvp("/bin/bash", const_cast<char* const*>(argv.data()));
+    _exit(127);
+  }
+
+  close(pipefd[1]);
+  std::string output;
+
+  try {
+    output = read_pipe_to_string(pipefd[0]);
+  } catch (...) {
+    close(pipefd[0]);
+    int status;
+
+    while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+    throw;
+  }
+
+  close(pipefd[0]);
+  int status;
+
+  while (waitpid(pid, &status, 0) < 0) {
+    if (errno != EINTR) {
+      throw errors::InterpreterError {
+        errors::ErrInfo {.msg {"Error executing shell command: waitpid() failed!"}}
+      };
+    }
+  }
+
+  return output;
+}
+} // namespace worm::shell

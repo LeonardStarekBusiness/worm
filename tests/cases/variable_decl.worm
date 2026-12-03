@@ -1,0 +1,11 @@
+x = "Hello from x!"
+println(x)
+
+y = 2000
+sleep_ms(y)
+
+println(x, y, y, y)
+
+x = y
+println("Five times x:")
+print(x, x, x, x, x)
