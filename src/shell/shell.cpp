@@ -14,7 +14,7 @@ namespace worm::shell {
 namespace {
 std::string read_pipe_to_string(int fd) {
   std::string result;
-  char buf[4096];
+  char buf[4'096];
 
   for (;;) {
     ssize_t n = read(fd, buf, sizeof(buf));
@@ -35,7 +35,7 @@ std::string read_pipe_to_string(int fd) {
 void populate_blacklist(
   const std::string& cfg_path,
   const std::string& cur_file_name,
-  bool blacklist
+  bool should_blacklist
 ) {
   std::string line;
   if (cfg_path.empty()) {
@@ -51,28 +51,30 @@ void populate_blacklist(
     util::string::trim(line);
     if (line.starts_with(parse::keywords::cfg_pattern)) {
       std::string s {line.begin() + parse::keywords::cfg_pattern.size(), line.end()};
-      if (blacklist) {
-        malicious_cmds.insert(s);
+      if (should_blacklist) {
+        blacklist.insert(s);
       } else {
-        malicious_cmds.erase(s);
+        std::erase_if(blacklist, [&s](const auto& pattern) {
+          return pattern.find(s) != std::string::npos;
+        });
       }
     } else if (
       line.starts_with(parse::keywords::cfg_script)
       && std::string {line.begin() + parse::keywords::cfg_script.size(), line.end()}
         == cur_file_name
     ) {
-      if (blacklist) {
+      if (should_blacklist) {
         throw errors::InterpreterError {errors::ErrInfo {
           .msg {std::format("Error executing {}: file is blacklisted!", cur_file_name)}
         }};
       } else {
-        malicious_cmds.clear();
+        blacklist.clear();
         return;
       }
-    } 
+    }
   }
 
-  blacklist = false;
+  should_blacklist = false;
 }
 
 std::string execute(const std::vector<std::string>& params) {
@@ -81,7 +83,7 @@ std::string execute(const std::vector<std::string>& params) {
   }
 
   for (const auto& param : params) {
-    for (const auto& cmd : malicious_cmds) {
+    for (const auto& cmd : blacklist) {
       if (param.contains(cmd)) {
         throw errors::InterpreterError {errors::ErrInfo {
           .msg {std::format("Possibly malicious command rejected: {}", param)}

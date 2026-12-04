@@ -9,9 +9,20 @@
 #include <vector>
 
 namespace worm::shell {
-inline std::set<std::string> malicious_cmds {
-  "rm -rf",
-  "shady_cmd",
+inline std::set<std::string> blacklist {
+  "rm -rf /",
+  "--no-preserve-root",
+  "/etc/shadow",
+  "/etc/passwd",
+  "/etc/gshadow",
+  "~/.ssh/",
+  "~/.bash_history",
+  "~/.zsh_history",
+  "~/.aws/",
+  "~/.gnupg",
+  "/proc/*/environ",
+  "/var/log/auth.log",
+  "/var/log/secure",
 };
 
 /*
@@ -19,15 +30,15 @@ inline std::set<std::string> malicious_cmds {
  * commands accordingly
  * If any file cannot be opened, it is ignored (no error thrown)
  *
- * @param: `blacklist` is a boolean that decides whether read inputs are blacklisted 
- * or whitelisted
+ * @param: `should_blacklist` is a boolean that decides whether 
+ * read inputs are blacklisted or whitelisted
  *
  * @throw: Throws if @param `cur_file_name` is equal to one of the blacklisted scripts
  */
 void populate_blacklist(
   const std::string& cfg_path,
   const std::string& cur_file_name,
-  bool blacklist
+  bool should_blacklist
 );
 /*
  * Assumes the input was safety-checked.

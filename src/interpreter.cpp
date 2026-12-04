@@ -81,8 +81,8 @@ Interpreter::Interpreter(const std::vector<std::string>& args) : args {args} {
   auto wl_it {param_for_arg("--whitelist", args)};
 
   if (wl_it != args.end() && wl_it->front() != '-') {
-    whitelist_path = "";
-  }
+    whitelist_path = *wl_it;
+  } 
 
   std::string blacklist_path {
     util::filesystem::resolve_home(cfg_dir + "blacklist.txt")
@@ -90,8 +90,8 @@ Interpreter::Interpreter(const std::vector<std::string>& args) : args {args} {
   auto bl_it {param_for_arg("--blacklist", args)};
 
   if (bl_it != args.end() && bl_it->front() != '-') {
-    blacklist_path = "";
-  }
+    blacklist_path = *bl_it;
+  } 
 
   std::string file_name_head {util::filesystem::head(file_name)};
   shell::populate_blacklist(whitelist_path, file_name_head, false);

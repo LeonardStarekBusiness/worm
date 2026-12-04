@@ -7,7 +7,7 @@ namespace worm::util::filesystem {
 std::string head(const std::string& path) {
   auto pos {path.rfind('/')};
   if (pos == std::string::npos) {
-    return "";
+    return path;
   }
 
   return {
