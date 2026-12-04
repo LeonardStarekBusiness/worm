@@ -1,5 +1,6 @@
 #include "worm/parse/construct.h"
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 #include <utility>

@@ -1,5 +1,6 @@
 #include "worm/util/filesystem.h"
 
+#include <cstdlib>
 #include <string>
 
 namespace worm::util::filesystem {
