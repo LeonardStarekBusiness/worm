@@ -1,8 +1,14 @@
 #include "worm/shell/shell.h"
 
 #include <format>
+#include <fstream>
+#include <string>
 
+#include "worm/errors/err_info.h"
+#include "worm/errors/interpreter_error.h"
 #include "worm/functions/function_error.h"
+#include "worm/parse/keywords.h"
+#include "worm/util/string.h"
 
 namespace worm::shell {
 namespace {
@@ -26,9 +32,62 @@ std::string read_pipe_to_string(int fd) {
 }
 } // namespace
 
+void populate_blacklist(
+  const std::string& cfg_path,
+  const std::string& cur_file_name,
+  bool blacklist
+) {
+  std::string line;
+  if (cfg_path.empty()) {
+    return;
+  }
+
+  std::ifstream file {cfg_path};
+  if (!file.is_open()) {
+    return;
+  }
+
+  while (std::getline(file, line)) {
+    util::string::trim(line);
+    if (line.starts_with(parse::keywords::cfg_pattern)) {
+      std::string s {line.begin() + parse::keywords::cfg_pattern.size(), line.end()};
+      if (blacklist) {
+        malicious_cmds.insert(s);
+      } else {
+        malicious_cmds.erase(s);
+      }
+    } else if (
+      line.starts_with(parse::keywords::cfg_script)
+      && std::string {line.begin() + parse::keywords::cfg_script.size(), line.end()}
+        == cur_file_name
+    ) {
+      if (blacklist) {
+        throw errors::InterpreterError {errors::ErrInfo {
+          .msg {std::format("Error executing {}: file is blacklisted!", cur_file_name)}
+        }};
+      } else {
+        malicious_cmds.clear();
+        return;
+      }
+    } 
+  }
+
+  blacklist = false;
+}
+
 std::string execute(const std::vector<std::string>& params) {
   if (params.empty()) {
     return {};
+  }
+
+  for (const auto& param : params) {
+    for (const auto& cmd : malicious_cmds) {
+      if (param.contains(cmd)) {
+        throw errors::InterpreterError {errors::ErrInfo {
+          .msg {std::format("Possibly malicious command rejected: {}", param)}
+        }};
+      }
+    }
   }
 
   int pipefd[2];
@@ -61,14 +120,6 @@ std::string execute(const std::vector<std::string>& params) {
     argv.push_back("-c");
 
     for (const auto& param : params) {
-      for (const auto& cmd : malicious_cmds) {
-        if (param.contains(cmd)) {
-          throw errors::InterpreterError {errors::ErrInfo {
-            .msg {std::format("Malicious command rejected: {}", param)}
-          }};
-        }
-      }
-
       argv.emplace_back(param.c_str());
     }
 
