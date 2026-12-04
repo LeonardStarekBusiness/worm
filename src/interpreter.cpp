@@ -1,6 +1,8 @@
 #include "worm/interpreter.h"
 
+#include <algorithm>
 #include <cstddef>
+#include <cstdlib>
 #include <exception>
 #include <fstream>
 #include <iostream>
@@ -13,10 +15,27 @@
 #include "worm/functions/functions.h"
 #include "worm/parse/construct.h"
 #include "worm/parse/parse.h"
+#include "worm/parse/types.h"
+#include "worm/shell/shell.h"
+#include "worm/util/filesystem.h"
 #include "worm/util/string.h"
 
 namespace worm {
 namespace {
+constexpr std::string cfg_dir {"~/.config/worm/"};
+
+std::vector<std::string>::const_iterator param_for_arg(
+  const std::string& arg,
+  const std::vector<std::string>& argv
+) {
+  auto it {std::find(argv.begin(), argv.end(), arg)};
+  if (it != argv.end()) {
+    return ++it;
+  } else {
+    return it;
+  }
+}
+
 std::ifstream& nextline_check_indent(
   std::ifstream& file,
   std::string& buf,
@@ -54,6 +73,29 @@ Interpreter::Interpreter(const std::vector<std::string>& args) : args {args} {
   }
 
   file_name = std::string {args[1]};
+
+  // Invalid whitelist/blacklist paths are ignored
+  std::string whitelist_path {
+    util::filesystem::resolve_home(cfg_dir + "whitelist.txt")
+  };
+  auto wl_it {param_for_arg("--whitelist", args)};
+
+  if (wl_it != args.end() && wl_it->front() != '-') {
+    whitelist_path = "";
+  }
+
+  std::string blacklist_path {
+    util::filesystem::resolve_home(cfg_dir + "blacklist.txt")
+  };
+  auto bl_it {param_for_arg("--blacklist", args)};
+
+  if (bl_it != args.end() && bl_it->front() != '-') {
+    blacklist_path = "";
+  }
+
+  std::string file_name_head {util::filesystem::head(file_name)};
+  shell::populate_blacklist(whitelist_path, file_name_head, false);
+  shell::populate_blacklist(blacklist_path, file_name_head, true);
 }
 
 /*
@@ -90,8 +132,39 @@ void Interpreter::run() {
         continue;
       }
 
-      switch (parse::determine_construct(line)) {
-        case Construct::FuncDecl: {
+      switch (parse::construct::determine_construct(line)) {
+        case parse::construct::Construct::Assignment: {
+          auto [lhs, rhs] = parse::parse_assignment(line);
+          if (!std::all_of(lhs.begin(), lhs.end(), parse::is_identifier_char)) {
+            throw errors::InterpreterError {errors::ErrInfo {
+              .msg {"Error for assignment: left hand side contains invalid chars!"}
+            }};
+          }
+
+          switch (parse::construct::determine_construct(rhs)) {
+            case parse::construct::Construct::Expression: {
+              auto it {vars.find(rhs)};
+              if (it != vars.end()) {
+                vars[lhs] = it->second;
+              } else {
+                vars[lhs] = rhs;
+              }
+
+              break;
+            }
+            case parse::construct::Construct::ShellCmd: {
+              rhs = util::string::strip_circumfix(rhs, parse::types::shell_cmd_delim);
+              vars[lhs] = shell::execute({rhs});
+              break;
+            }
+            default:
+              throw errors::InterpreterError {errors::ErrInfo {
+                .msg {"Not yet implemented!"},
+              }};
+          }
+          break;
+        }
+        case parse::construct::Construct::FuncDecl: {
           std::vector func_def_lines {line};
           std::size_t base_indent_lvl {indent_lvl};
 
@@ -110,7 +183,7 @@ void Interpreter::run() {
           functions::def_func(func_def_lines);
           break;
         }
-        case Construct::Statement: {
+        case parse::construct::Construct::Statement: {
           functions::substitute_execute(line, vars);
           break;
         }

@@ -4,10 +4,18 @@
 #include <string_view>
 
 namespace worm::parse::keywords {
-constexpr std::string_view func_decl {"func"};
-constexpr std::string_view condition {"if"};
+inline constexpr std::string_view func_decl {"func"};
+inline constexpr std::string_view condition {"if"};
 /* It must hold that `is_identifier_char(vararg[0]) == true` */
-constexpr std::string_view vararg {"vararg"};
+inline constexpr std::string_view vararg {"vararg"};
+inline constexpr std::string_view assignment {"="};
+
+/* 
+ * Suffixes used in the configuration files to (dis)allow
+ * either a script or a shell command pattern from being executed
+ */
+inline constexpr std::string_view cfg_script {"SCRIPT:"};
+inline constexpr std::string_view cfg_pattern {"PATTERN:"};
 } // namespace worm::parse::keywords
 
 #endif // WORM_PARSE_KEYWORDS_H

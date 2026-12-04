@@ -5,7 +5,8 @@
 
 namespace worm::parse::types {
 /* char value that .worm source code should use to wrap strings in */
-constexpr char str_delim {'"'};
+inline constexpr char str_delim {'"'};
+inline constexpr char shell_cmd_delim {'`'};
 [[nodiscard]] bool is_int(const std::string& s);
 } // namespace worm::parse::types
 

@@ -1,5 +1,8 @@
 #include "worm/wstd.h"
 
+#include <sys/wait.h>
+#include <unistd.h>
+
 #include <chrono>
 #include <iostream>
 #include <vector>
