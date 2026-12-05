@@ -79,7 +79,7 @@ bool is_identifier_char(char ch) {
 
 bool is_signature_char(char ch) {
   auto uch {static_cast<unsigned char>(ch)};
-  return std::isspace(uch) || std::isalpha(uch) || uch == ',';
+  return is_identifier_char(ch) || std::isspace(uch) || uch == ',';
 }
 
 bool is_numeric_char(char ch) {
@@ -95,7 +95,7 @@ std::vector<std::string> parse_identifiers(std::string_view sv) {
   if (sv.front() != '(' || sv.back() != ')') {
     throw ParseError {errors::ErrInfo {
       .msg {
-        std::string {"Error parsing parameters: missing outer parentheses!\n"}
+        std::string {"Error parsing parameters: missing outer parentheses! "}
         + "Input: \x1b[31m" + std::string {sv} + "\x1b[0m"
       },
     }};
@@ -107,7 +107,7 @@ std::vector<std::string> parse_identifiers(std::string_view sv) {
   if (invalid_chars) {
     throw ParseError {errors::ErrInfo {
       .msg {
-        std::string {"Error parsing identifiers: contains invalid chars!\n"}
+        std::string {"Error parsing identifiers: contains invalid chars! "}
         + "Input: \x1b[31m" + std::string {sv} + "\x1b[0m"
       },
     }};
@@ -124,7 +124,7 @@ std::vector<std::string> parse_params(std::string_view sv, bool variadic) {
   if (sv.front() != '(' || sv.back() != ')') {
     throw ParseError {errors::ErrInfo {
       .msg {
-        std::string {"Error parsing parameters: missing outer parentheses!\n"}
+        std::string {"Error parsing parameters: missing outer parentheses! "}
         + "Input: \x1b[31m" + std::string {sv} + "\x1b[0m"
       },
     }};
