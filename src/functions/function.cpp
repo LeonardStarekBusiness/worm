@@ -117,6 +117,10 @@ Function::Function(const std::vector<std::string>& lines) {
 
   std::size_t line_offset {1};
   for (std::size_t i {1}; i < trimmed.size(); ++i, ++line_offset) {
+    if (std::all_of(lines[i].begin(), lines[i].end(), util::string::isspace)) {
+      continue;
+    }
+
     try {
       auto [func, mapping] {parse_func_mapping(lines[i], params, variadic)};
       sub_funcs.push_back(func);
