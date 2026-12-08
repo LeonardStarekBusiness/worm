@@ -74,20 +74,23 @@ void test_normal_input() {
   worm_tests::util::assert_eq(actual, static_cast<std::size_t>(2));
 }
 } // namespace find_not_quoted_tests
-
-void test_util_string() {
-  contains_keyword_tests::test_empty_haystack();
-  contains_keyword_tests::test_slightly_small_keyword();
-  contains_keyword_tests::test_should_contain_keyword();
-  contains_keyword_tests::test_keyword_at_start();
-  contains_keyword_tests::test_keyword_at_end();
-  contains_keyword_tests::test_keyword_has_adjacent_char_at_tail();
-  contains_keyword_tests::test_keyword_has_adjacent_char_at_head();
-  contains_keyword_tests::test_keyword_has_adjacent_char_surrounding();
-  contains_keyword_tests::test_keyword_is_in_string();
-
-  unescape_str_delims_tests::test();
-
-  find_not_quoted_tests::test_with_quoted_needle();
-}
 } // namespace worm::util::string
+
+namespace worm_tests::util_tests::string_tests {
+void test_string() {
+  worm::util::string::contains_keyword_tests::test_empty_haystack();
+  worm::util::string::contains_keyword_tests::test_slightly_small_keyword();
+  worm::util::string::contains_keyword_tests::test_should_contain_keyword();
+  worm::util::string::contains_keyword_tests::test_keyword_at_start();
+  worm::util::string::contains_keyword_tests::test_keyword_at_end();
+  worm::util::string::contains_keyword_tests::test_keyword_has_adjacent_char_at_tail();
+  worm::util::string::contains_keyword_tests::test_keyword_has_adjacent_char_at_head();
+  worm::util::string::contains_keyword_tests::
+    test_keyword_has_adjacent_char_surrounding();
+  worm::util::string::contains_keyword_tests::test_keyword_is_in_string();
+
+  worm::util::string::unescape_str_delims_tests::test();
+
+  worm::util::string::find_not_quoted_tests::test_with_quoted_needle();
+}
+} // namespace worm_tests::util_tests::string_tests

@@ -38,6 +38,12 @@ private:
    */
   std::ifstream file;
   std::string file_name;
+
+  /*
+   * If this is set, shell commands are echoed upon execution, even if they are not 
+   * explicitly printed in the `.worm`-program
+   */
+  bool xtrace;
 };
 } // namespace worm
 

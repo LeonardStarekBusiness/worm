@@ -219,4 +219,62 @@ std::pair<std::string, std::string> parse_assignment(const std::string& s) {
 
   return {lhs, rhs};
 }
+
+std::string interpolate(
+  const std::string& haystack,
+  std::unordered_map<std::string, std::string> vars,
+  char left_delim,
+  char right_delim
+) {
+  std::string interpolated;
+  bool escaped {false};
+
+  for (std::size_t i {0}; i < haystack.size(); ++i) {
+    if (escaped) {
+      interpolated += haystack[i];
+      escaped = false;
+      continue;
+    }
+
+    if (haystack[i] == '\\') {
+      escaped = true;
+      continue;
+    }
+
+    if (haystack[i] != left_delim) {
+      interpolated += haystack[i];
+      continue;
+    }
+
+    auto it {std::find(
+      haystack.begin() + static_cast<std::string::difference_type>(i),
+      haystack.end(),
+      right_delim
+    )};
+
+    if (it == haystack.end()) {
+      throw ParseError {errors::ErrInfo {.msg {
+        std::format("Error interpolating string: Missing closing '{}'!", right_delim)
+      }}};
+    }
+
+    std::string identifier {
+      haystack.begin() + static_cast<std::string::difference_type>(i) + 1,
+      it
+    };
+
+    auto var {vars.find(identifier)};
+    if (var == vars.end()) {
+      throw ParseError {errors::ErrInfo {.msg {std::format(
+        "Error interpolating string: can't insert undefined variable \"{}\"",
+        identifier
+      )}}};
+    }
+
+    i += identifier.size() + 1;
+    interpolated += var->second;
+  }
+
+  return interpolated;
+}
 } // namespace worm::parse

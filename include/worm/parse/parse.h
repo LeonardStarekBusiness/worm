@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace worm::parse {
@@ -95,8 +96,18 @@ namespace worm::parse {
  * @throw: Throws `worm::parse::ParseError` if the assignment cannot be uniquely
  * determined
  */
-[[nodiscard]] std::pair<std::string, std::string> parse_assignment(
-  const std::string&
+[[nodiscard]] std::pair<std::string, std::string> parse_assignment(const std::string&);
+/*
+ * Interpolates identifiers in @param `vars` into @param `haystack` for all identifiers
+ * that are placed inside @param `left_delim` and @param `right_delim`
+ *
+ * @return: Returns the interpolated string as a copy
+ */
+[[nodiscard]] std::string interpolate(
+  const std::string& haystack,
+  std::unordered_map<std::string, std::string> vars,
+  char left_delim = '{',
+  char right_delim = '}'
 );
 } // namespace worm::parse
 #endif // WORM_PARSE_PARSE_H

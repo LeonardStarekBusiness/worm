@@ -135,23 +135,25 @@ void test_normal_input() {
   worm_tests::util::assert_eq(parse_assignment("x = \"tschinkifu\""), expected);
 }
 } // namespace parse_assignment_tests
-
-void test_parse() {
-  parse_identifiers_tests::test_empty_input();
-  parse_identifiers_tests::test_non_ascii_input();
-  parse_identifiers_tests::test_non_alphanumeric_space_input();
-  parse_identifiers_tests::test_normal_input();
-  parse_identifiers_tests::test_normal_input_with_start_paren();
-  parse_identifiers_tests::test_normal_input_with_end_paren();
-  parse_identifiers_tests::test_input_with_missing_comma();
-  parse_identifiers_tests::test_input_with_redundant_comma();
-
-  vararg_len_tests::test_normal_input();
-  vararg_len_tests::test_longer_idx();
-  vararg_len_tests::test_float_idx_fails();
-  vararg_len_tests::test_missing_left_bracket();
-  vararg_len_tests::test_missing_right_bracket();
-
-  parse_assignment_tests::test_normal_input();
-}
 } // namespace worm::parse
+
+namespace worm_tests::parse_tests {
+void test_parse() {
+  worm::parse::parse_identifiers_tests::test_empty_input();
+  worm::parse::parse_identifiers_tests::test_non_ascii_input();
+  worm::parse::parse_identifiers_tests::test_non_alphanumeric_space_input();
+  worm::parse::parse_identifiers_tests::test_normal_input();
+  worm::parse::parse_identifiers_tests::test_normal_input_with_start_paren();
+  worm::parse::parse_identifiers_tests::test_normal_input_with_end_paren();
+  worm::parse::parse_identifiers_tests::test_input_with_missing_comma();
+  worm::parse::parse_identifiers_tests::test_input_with_redundant_comma();
+
+  worm::parse::vararg_len_tests::test_normal_input();
+  worm::parse::vararg_len_tests::test_longer_idx();
+  worm::parse::vararg_len_tests::test_float_idx_fails();
+  worm::parse::vararg_len_tests::test_missing_left_bracket();
+  worm::parse::vararg_len_tests::test_missing_right_bracket();
+
+  worm::parse::parse_assignment_tests::test_normal_input();
+}
+} // namespace worm_tests::parse_tests

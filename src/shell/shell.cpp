@@ -2,6 +2,7 @@
 
 #include <format>
 #include <fstream>
+#include <iostream>
 #include <string>
 
 #include "worm/errors/err_info.h"
@@ -14,7 +15,7 @@ namespace worm::shell {
 namespace {
 std::string read_pipe_to_string(int fd) {
   std::string result;
-  char buf[4'096];
+  char buf[4096];
 
   for (;;) {
     ssize_t n = read(fd, buf, sizeof(buf));
@@ -28,6 +29,7 @@ std::string read_pipe_to_string(int fd) {
       }};
     }
   }
+
   return result;
 }
 } // namespace
@@ -77,13 +79,19 @@ void populate_blacklist(
   should_blacklist = false;
 }
 
-std::string execute(const std::vector<std::string>& params) {
+std::string execute(const std::vector<std::string>& params, bool xtrace) {
   if (params.empty()) {
     return {};
   }
 
   for (const auto& param : params) {
     for (const auto& cmd : blacklist) {
+      // NOTE: If the logic of parameter passing is changed,
+      // this part might need to be relocated/adjusted
+      if (xtrace) {
+        std::cout << "\x1b[2mxtrace: " << param << "\n\x1b[m";
+      }
+
       if (param.contains(cmd)) {
         throw errors::InterpreterError {errors::ErrInfo {
           .msg {std::format("Possibly malicious command rejected: {}", param)}

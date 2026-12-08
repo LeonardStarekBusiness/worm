@@ -32,7 +32,11 @@ void trim(std::string&, bool (*should_strip)(char) = isspace);
  * this function returns a view of the unchanged input string
  */
 [[nodiscard]] std::string_view strip_circumfix(const std::string&, char target);
-
+/*
+ * Provides a view with any repeated sequence of @param `target` removed from 
+ * the back of the string
+ */
+[[nodiscard]] std::string_view strip_suffix(const std::string&, char target);
 /*
  * Parses a comma-separated list according to @param token_length and
  * @param is_token_char

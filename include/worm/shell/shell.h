@@ -45,7 +45,7 @@ void populate_blacklist(
  *
  * @return: What was written in stdout.
  */
-std::string execute(const std::vector<std::string>& params);
+std::string execute(const std::vector<std::string>& params, bool xtrace = false);
 } // namespace worm::shell
 
 #endif // WORM_SHELL_H

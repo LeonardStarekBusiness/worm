@@ -1,0 +1,5 @@
+x = "Hello, World"
+a = `date`
+y = `echo "{x}: {a}"`
+println(y)
+println(x)

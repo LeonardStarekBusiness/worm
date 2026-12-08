@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <exception>
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -53,7 +54,9 @@ std::ifstream& nextline_check_indent(
 }
 } // namespace
 
-Interpreter::Interpreter(const std::vector<std::string>& args) : args {args} {
+Interpreter::Interpreter(const std::vector<std::string>& args)
+    : args {args}
+    , xtrace {std::find(args.begin(), args.end(), "--xtrace") != args.end()} {
   if (args.size() < 2 || !args[1].ends_with(".worm")) {
     throw std::invalid_argument(
       "Error initalizing interpreter: No .worm file to execute!"
@@ -82,7 +85,7 @@ Interpreter::Interpreter(const std::vector<std::string>& args) : args {args} {
 
   if (wl_it != args.end() && wl_it->front() != '-') {
     whitelist_path = *wl_it;
-  } 
+  }
 
   std::string blacklist_path {
     util::filesystem::resolve_home(cfg_dir + "blacklist.txt")
@@ -91,7 +94,7 @@ Interpreter::Interpreter(const std::vector<std::string>& args) : args {args} {
 
   if (bl_it != args.end() && bl_it->front() != '-') {
     blacklist_path = *bl_it;
-  } 
+  }
 
   std::string file_name_head {util::filesystem::head(file_name)};
   shell::populate_blacklist(whitelist_path, file_name_head, false);
@@ -154,13 +157,20 @@ void Interpreter::run() {
             }
             case parse::construct::Construct::ShellCmd: {
               rhs = util::string::strip_circumfix(rhs, parse::types::shell_cmd_delim);
-              vars[lhs] = shell::execute({rhs});
+              rhs = parse::interpolate(rhs, vars);
+              vars[lhs] = shell::execute({rhs}, xtrace);
               break;
             }
-            default:
+            default: {
               throw errors::InterpreterError {errors::ErrInfo {
-                .msg {"Not yet implemented!"},
+                .msg {std::format(
+                  "Not yet implemented: {}",
+                  parse::construct::to_string(
+                    parse::construct::determine_construct(line)
+                  )
+                )},
               }};
+            }
           }
           break;
         }
@@ -187,7 +197,13 @@ void Interpreter::run() {
           functions::substitute_execute(line, vars);
           break;
         }
-        default: throw std::logic_error("Not yet implemented!");
+        default:
+          throw errors::InterpreterError {errors::ErrInfo {
+            .msg {std::format(
+              "Not yet implemented: {}",
+              parse::construct::to_string(parse::construct::determine_construct(line))
+            )},
+          }};
       }
     }
   } catch (const errors::InterpreterError& e) {
