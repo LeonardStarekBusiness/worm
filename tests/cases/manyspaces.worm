@@ -1,4 +1,4 @@
 func test_many_spaces(x)
   print(x       ,        x)
 
-test_many_spaces
+test_many_spaces("Hi")

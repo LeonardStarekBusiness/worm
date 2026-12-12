@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -192,23 +193,37 @@ std::pair<std::size_t, std::size_t> vararg_len(std::string_view sv) {
   return {len, parsed_idx};
 }
 
-std::pair<std::string, std::string> parse_assignment(const std::string& s) {
-  auto pos {util::string::find_not_quoted(keywords::assignment, s)};
-  if (pos == std::string::npos) {
-    throw ParseError {errors::ErrInfo {
-      .msg = {std::format(
-        "Operating on input: \"{}\"\n"
-        "Error parsing assignment: not an assignment!",
-        s
-      )},
-    }};
+std::pair<std::string, std::string> parse_assignment(std::string_view sv) {
+  auto pos {util::string::find_not_quoted(keywords::assignment, sv)};
+  if (pos == std::string::npos || !pos) {
+    return {"", ""};
+  }
+
+  static const char equality_ops[] {
+    keywords::inequality.front(),
+    keywords::less_equal.front(),
+    keywords::greater_equal.front()
+  };
+
+  for (std::size_t i {pos}; i-- > 0;) {
+    if (util::string::isspace(sv[i])) {
+      continue;
+    }
+
+    for (auto ch : equality_ops) {
+      if (sv[i] == ch) {
+        return {"", ""};
+      }
+    }
+
+    break;
   }
 
   auto dt_pos {static_cast<std::string::difference_type>(pos)};
-  std::string lhs {std::string {s.begin(), s.begin() + dt_pos}};
-  std::string rhs {std::string {s.begin() + dt_pos + 1, s.end()}};
+  std::string lhs {std::string {sv.begin(), sv.begin() + dt_pos}};
+  std::string rhs {std::string {sv.begin() + dt_pos + 1, sv.end()}};
 
-  if (rhs.find(keywords::assignment) != std::string::npos) {
+  if (!parse_assignment(lhs).first.empty()) {
     throw ParseError {errors::ErrInfo {
       .msg = {"Error parsing assignment: multi-assignments not allowed!"},
     }};
@@ -220,9 +235,67 @@ std::pair<std::string, std::string> parse_assignment(const std::string& s) {
   return {lhs, rhs};
 }
 
+std::string substitute(
+  std::string_view haystack,
+  const std::unordered_map<std::string, std::string>& vars
+) {
+  std::string substituted;
+  bool escaped {false};
+  bool in_str {false};
+
+  for (std::size_t i {0}; i < haystack.size(); ++i) {
+    if (escaped) {
+      substituted += haystack[i];
+      escaped = false;
+      continue;
+    }
+
+    if (!escaped && haystack[i] == types::str_delim) {
+      substituted += haystack[i];
+      in_str = !in_str;
+      continue;
+    }
+
+    if (in_str || !is_identifier_char(haystack[i])) {
+      substituted += haystack[i];
+      continue;
+    }
+
+    std::string identifier {haystack[i]};
+    std::size_t identifier_idx {i + 1};
+
+    while (
+      identifier_idx < haystack.size() && is_identifier_char(haystack[identifier_idx])
+    ) {
+      identifier.push_back(haystack[identifier_idx]);
+      ++identifier_idx;
+    }
+
+    auto it {vars.find(identifier)};
+    if (it == vars.end()) {
+      throw ParseError {errors::ErrInfo {.msg {
+        std::format(
+          "Error while parsing: use of undefined identifier '{}'",
+          identifier
+        ),
+      }}};
+    }
+
+    substituted += it->second;
+
+    if (identifier_idx >= haystack.size()) {
+      return substituted;
+    }
+
+    i = identifier_idx - 1;
+  }
+
+  return substituted;
+}
+
 std::string interpolate(
-  const std::string& haystack,
-  std::unordered_map<std::string, std::string> vars,
+  std::string_view haystack,
+  const std::unordered_map<std::string, std::string>& vars,
   char left_delim,
   char right_delim
 ) {
@@ -276,5 +349,56 @@ std::string interpolate(
   }
 
   return interpolated;
+}
+
+std::pair<std::size_t, std::size_t> enclosed_area(
+  std::string_view haystack,
+  char left_delim,
+  char right_delim
+) {
+  std::size_t left_pos {
+    util::string::find_not_quoted(std::string {left_delim}, haystack)
+  };
+
+  if (left_pos == std::string::npos) {
+    return {std::string::npos, std::string::npos};
+  }
+
+  std::size_t level {1};
+  bool in_str {false};
+  bool escaped {false};
+
+  for (std::size_t i {left_pos + 1}; i < haystack.size(); ++i) {
+    if (haystack[i] == '\\') {
+      escaped = !escaped;
+      continue;
+    }
+
+    if (!escaped && haystack[i] == types::str_delim) {
+      in_str = !in_str;
+      continue;
+    }
+
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+
+    if (!in_str && haystack[i] == left_delim) {
+      ++level;
+    }
+
+    if (haystack[i] != right_delim) {
+      continue;
+    }
+
+    if (level <= 1) {
+      return {left_pos + 1, i};
+    }
+
+    --level;
+  }
+
+  return {left_pos + 1, std::string::npos};
 }
 } // namespace worm::parse

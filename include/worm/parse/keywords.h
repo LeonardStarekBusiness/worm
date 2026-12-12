@@ -17,6 +17,22 @@ inline constexpr std::string_view comment {"#"};
  */
 inline constexpr std::string_view cfg_script {"SCRIPT:"};
 inline constexpr std::string_view cfg_pattern {"PATTERN:"};
+
+inline constexpr std::string_view addition {"+"};
+inline constexpr std::string_view subtraction {"-"};
+inline constexpr std::string_view multiplication {"*"};
+inline constexpr std::string_view equality {"=="};
+inline constexpr std::string_view inequality {"!="};
+inline constexpr std::string_view logical_and {"&&"};
+inline constexpr std::string_view logical_or {"||"};
+inline constexpr std::string_view logical_xor {"^"};
+inline constexpr std::string_view less {"<"};
+inline constexpr std::string_view less_equal {"<="};
+inline constexpr std::string_view greater {">"};
+inline constexpr std::string_view greater_equal {">="};
+
+inline constexpr std::string_view true_constant {"true"};
+inline constexpr std::string_view false_constant {"false"};
 } // namespace worm::parse::keywords
 
 #endif // WORM_PARSE_KEYWORDS_H

@@ -1,2 +1,2 @@
-sleep(10000)
+sleep_ms(1)
 print("Hello, world", "It's a cool day")
