@@ -13,8 +13,11 @@
 namespace worm::expression {
 std::string evaluate(std::string_view sv) {
   sv = util::string::trimmed_view(sv);
-  std::string enclosed {""};
+  if (sv.empty()) {
+    return "";
+  }
 
+  std::string enclosed {""};
   if (sv.front() == '(') {
     auto [left, right] {parse::enclosed_area(sv, '(', ')')};
     if (right == std::string::npos) {
@@ -50,20 +53,18 @@ std::string evaluate(std::string_view sv) {
                      : enclosed
   };
 
-  auto res = evaluate(
+  return evaluate(
     util::string::trimmed_view(lhs),
     leftmost.first,
     evaluate(
       util::string::trimmed_view(
         std::string_view {
-          sv.begin() + leftmost.second + 1
+          sv.begin() + leftmost.second
             + operators[static_cast<std::size_t>(leftmost.first)].first.size(),
           sv.end()
         }
       )
     )
   );
-
-  return res;
 }
 } // namespace worm::expression

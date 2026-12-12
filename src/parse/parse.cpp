@@ -13,7 +13,6 @@
 #include <vector>
 
 #include "worm/errors/err_info.h"
-#include "worm/errors/interpreter_error.h"
 #include "worm/parse/keywords.h"
 #include "worm/parse/parse_error.h"
 #include "worm/parse/types.h"
@@ -194,23 +193,37 @@ std::pair<std::size_t, std::size_t> vararg_len(std::string_view sv) {
   return {len, parsed_idx};
 }
 
-std::pair<std::string, std::string> parse_assignment(const std::string& s) {
-  auto pos {util::string::find_not_quoted(keywords::assignment, s)};
-  if (pos == std::string::npos) {
-    throw ParseError {errors::ErrInfo {
-      .msg = {std::format(
-        "Operating on input: \"{}\"\n"
-        "Error parsing assignment: not an assignment!",
-        s
-      )},
-    }};
+std::pair<std::string, std::string> parse_assignment(std::string_view sv) {
+  auto pos {util::string::find_not_quoted(keywords::assignment, sv)};
+  if (pos == std::string::npos || !pos) {
+    return {"", ""};
+  }
+
+  static const char equality_ops[] {
+    keywords::inequality.front(),
+    keywords::less_equal.front(),
+    keywords::greater_equal.front()
+  };
+
+  for (std::size_t i {pos}; i-- > 0;) {
+    if (util::string::isspace(sv[i])) {
+      continue;
+    }
+
+    for (auto ch : equality_ops) {
+      if (sv[i] == ch) {
+        return {"", ""};
+      }
+    }
+
+    break;
   }
 
   auto dt_pos {static_cast<std::string::difference_type>(pos)};
-  std::string lhs {std::string {s.begin(), s.begin() + dt_pos}};
-  std::string rhs {std::string {s.begin() + dt_pos + 1, s.end()}};
+  std::string lhs {std::string {sv.begin(), sv.begin() + dt_pos}};
+  std::string rhs {std::string {sv.begin() + dt_pos + 1, sv.end()}};
 
-  if (rhs.find(keywords::assignment) != std::string::npos) {
+  if (!parse_assignment(lhs).first.empty()) {
     throw ParseError {errors::ErrInfo {
       .msg = {"Error parsing assignment: multi-assignments not allowed!"},
     }};
@@ -238,6 +251,7 @@ std::string substitute(
     }
 
     if (!escaped && haystack[i] == types::str_delim) {
+      substituted += haystack[i];
       in_str = !in_str;
       continue;
     }
@@ -271,7 +285,7 @@ std::string substitute(
 
     if (identifier_idx >= haystack.size()) {
       return substituted;
-    } 
+    }
 
     i = identifier_idx - 1;
   }

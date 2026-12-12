@@ -1,6 +1,7 @@
 # hallo sieht man das?
-x = 5+2; # ist 7
-  # funktioniert nicht
+x = 5+2 # ist 7
+println(x)
+  # funktioniert nicht -> jetzt schon :)
 text = "Hallo #idk";
 
 println("Hi Welt") # das darf nicht ausgegeben werden

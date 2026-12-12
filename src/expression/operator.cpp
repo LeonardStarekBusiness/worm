@@ -12,9 +12,8 @@
 
 namespace worm::expression {
 std::string evaluate(std::string_view lop, Operator op, std::string_view rop) {
-  if (op == Operator::Equality) {
-    return lop == rop ? std::string {parse::keywords::true_constant}
-                      : std::string {parse::keywords::false_constant};
+  if (op == Operator::Equality || op == Operator::Inequality) {
+    return to_string(op == Operator::Equality ? lop == rop : lop != rop);
   }
 
   if (
@@ -51,6 +50,10 @@ std::string evaluate(std::string_view lop, Operator op, std::string_view rop) {
     case Operator::Addition: return std::to_string(lop_int + rop_int);
     case Operator::Subtraction: return std::to_string(lop_int - rop_int);
     case Operator::Multiplication: return std::to_string(lop_int * rop_int);
+    case Operator::Less: return to_string(lop_int < rop_int);
+    case Operator::LessEqual: return to_string(lop_int <= rop_int);
+    case Operator::Greater: return to_string(lop_int > rop_int);
+    case Operator::GreaterEqual: return to_string(lop_int >= rop_int);
     default:
       throw parse::ParseError {errors::ErrInfo {.msg {std::format(
         "Error evaluating expression: binary operator '{}' "
@@ -62,7 +65,7 @@ std::string evaluate(std::string_view lop, Operator op, std::string_view rop) {
   }
 }
 
-constexpr std::string to_string(Operator op) {
+std::string to_string(Operator op) {
   for (const auto& [name, enum_op] : operators) {
     if (enum_op == op) {
       return std::string {name};
@@ -74,7 +77,7 @@ constexpr std::string to_string(Operator op) {
   };
 }
 
-constexpr std::string to_string(bool boolean) {
+std::string to_string(bool boolean) {
   return std::string {
     boolean ? parse::keywords::true_constant : parse::keywords::false_constant
   };

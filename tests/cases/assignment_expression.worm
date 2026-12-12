@@ -1,25 +1,42 @@
 x = 3 + 4
-println(x)
+printkvln("3 + 4", x)
 
 # y = 3 && 4
 
 z = true && false
-println(z)
+printkvln("true && false", z)
 
 a = "true" || false
-println(a)
+printkvln("\"true\" || false", a)
 
 ba = "false"
 bb = true
 b = ba ^ bb
-println(b)
+printkvln("ba ^ bb", b)
 
 c = 39 * 39 + 30
-println(c)
+printkvln("39 * 39 + 30", c)
 
 d = 1 + (-2 - 3)
-println(d)
+printkvln("1 + (-2 - 3)", d)
 # e = 1 - (2 - 3))
 # f = 1 - ((2 - 3)
 g = 1 - (2 - (3 - (4 - (5 - (6 - (7 - (8 - (9))))))))
-println(g)
+printkvln("1 - (2 - (3 - (4 - (5 - (6 - (7 - (8 - (9))))))))", g)
+
+h = 3 < 4
+printkvln("3 < 4", h)
+
+i = 3298 >= 98
+printkvln("3298 >= 98", i)
+
+j = (923 != 923) && true
+printkvln("(923 != 923) && true", j)
+
+k = 1 > -98
+printkvln("1 > -98", k)
+
+l = 2983 <= 2983
+m = 2983 <= 2984
+n = 2983 <= 2982
+printkvln("2983 <= 2983", l, "2983 <= 2984", m, "2983 <= 2982", n)

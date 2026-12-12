@@ -104,7 +104,7 @@ std::pair<std::size_t, std::size_t> vararg_len(std::string_view);
  * determined
  */
 [[nodiscard]]
-std::pair<std::string, std::string> parse_assignment(const std::string&);
+std::pair<std::string, std::string> parse_assignment(std::string_view);
 /*
  * Substitutes identifiers with their corresponding values from @param `vars`
  * and returns the resulting string as a copy

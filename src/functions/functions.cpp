@@ -24,6 +24,7 @@ namespace {
 Function noop_func {"noop", 0, [](const auto&) {}};
 Function print_n {"print", 1, &wstd::print_n, true};
 Function println_n {"println", 1, &wstd::println_n, true};
+Function printkvln_n {"printkvln", 1, &wstd::printkvln_n, true};
 Function sleep_ms_1 {"sleep_ms", 1, &wstd::sleep_ms_1};
 } // namespace
 
@@ -31,6 +32,7 @@ std::unordered_map<std::string, Function> funcs {
   {print_n.hash_code(), print_n},
   {println_n.hash_code(), println_n},
   {sleep_ms_1.hash_code(), sleep_ms_1},
+  {printkvln_n.hash_code(), printkvln_n},
 };
 
 // TODO: Possibly rename this so that the intent is clearer
