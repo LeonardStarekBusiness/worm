@@ -7,7 +7,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <utility>
 #include <vector>
 
 namespace worm::util::string {
@@ -142,7 +141,7 @@ template <LengthGetter L>
 /*
  * Determines the level of indentation of given line
  */
-[[nodiscard]] std::size_t indent_lvl(const std::string&);
+[[nodiscard]] std::size_t indent_lvl(std::string_view);
 /*
  * Removes all escaping of string delimiters
  *

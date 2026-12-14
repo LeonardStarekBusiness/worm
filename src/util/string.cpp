@@ -229,14 +229,14 @@ std::string_view find_balanced_region(
   return {haystack.begin() + start_idx + 1, haystack.begin() + end_idx};
 }
 
-std::size_t indent_lvl(const std::string& s) {
-  for (std::size_t i {0}; i < s.size(); ++i) {
-    if (!isspace(s[i])) {
+std::size_t indent_lvl(std::string_view sv) {
+  for (std::size_t i {0}; i < sv.size(); ++i) {
+    if (!isspace(sv[i])) {
       return i;
     }
   }
 
-  return s.size();
+  return sv.size();
 }
 
 void unescape_str_delims(std::string& s) {
