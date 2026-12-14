@@ -9,6 +9,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "worm/errors/err_info.h"
@@ -152,78 +153,22 @@ void Interpreter::run() {
         continue;
       }
 
-      switch (parse::construct::determine_construct(line)) {
-        case parse::construct::Construct::Assignment: {
-          auto [lhs, rhs] = parse::parse_assignment(line);
-          if (!std::all_of(lhs.begin(), lhs.end(), parse::is_identifier_char)) {
-            throw errors::InterpreterError {errors::ErrInfo {
-              .msg {"Error for assignment: left hand side contains invalid chars!"}
-            }};
-          }
+      handle_line(
+        line,
+        indent_lvl,
+        indent_width,
+        line_offset,
+        line_pos,
+        reread_line,
+        last_pos
+      );
 
-          switch (parse::construct::determine_construct(rhs)) {
-            case parse::construct::Construct::Expression: {
-              rhs = parse::substitute(rhs, vars);
-              rhs = expression::evaluate(rhs);
-              auto it {vars.find(rhs)};
-
-              if (it != vars.end()) {
-                vars[lhs] = it->second;
-              } else {
-                vars[lhs] = rhs;
-              }
-
-              break;
-            }
-            case parse::construct::Construct::ShellCmd: {
-              rhs = util::string::strip_circumfix(rhs, parse::types::shell_cmd_delim);
-              rhs = parse::interpolate(rhs, vars);
-              vars[lhs] = shell::execute({rhs}, xtrace);
-              break;
-            }
-            default: {
-              throw errors::InterpreterError {errors::ErrInfo {
-                .msg {std::format(
-                  "Not yet implemented: {}",
-                  parse::construct::to_string(
-                    parse::construct::determine_construct(line)
-                  )
-                )},
-              }};
-            }
-          }
-          break;
-        }
-        case parse::construct::Construct::FuncDecl: {
-          std::vector func_def_lines {line};
-          std::size_t base_indent_lvl {indent_lvl};
-
-          while (nextline_check_indent(file, line, indent_lvl, indent_width)) {
-            auto cur_indent {util::string::indent_lvl(line)};
-            if (cur_indent <= base_indent_lvl) {
-              reread_line = true;
-              break;
-            }
-
-            ++line_offset;
-            func_def_lines.push_back(line);
-            last_pos = file.tellg();
-          }
-
-          functions::def_func(func_def_lines);
-          break;
-        }
-        case parse::construct::Construct::Statement: {
-          functions::substitute_execute(line, vars);
-          break;
-        }
-        default:
-          throw errors::InterpreterError {errors::ErrInfo {
-            .msg {std::format(
-              "Not yet implemented: {}",
-              parse::construct::to_string(parse::construct::determine_construct(line))
-            )},
-          }};
+      if (reread_line) {
+        file.clear();
+        file.seekg(last_pos);
+        reread_line = false;
+      } else {
+        last_pos = file.tellg();
       }
     }
   } catch (const errors::InterpreterError& e) {
@@ -237,5 +182,228 @@ void Interpreter::run() {
       .og_err {std::make_exception_ptr(debug_mode ? e : e.shortened())}
     }};
   }
+}
+
+void Interpreter::handle_line(
+  std::string& line,
+  std::size_t indent_lvl,
+  std::size_t indent_width,
+  std::size_t& line_offset,
+  std::size_t& line_pos,
+  bool& reread_line,
+  std::ifstream::pos_type& last_pos
+) {
+  switch (parse::construct::determine_construct(line)) {
+    case parse::construct::Construct::Assignment: {
+      handle_assignment(line);
+      break;
+    }
+    case parse::construct::Construct::Condition: {
+      handle_condition(
+        line,
+        indent_lvl,
+        indent_width,
+        line_offset,
+        line_pos,
+        reread_line,
+        last_pos
+      );
+      break;
+    }
+    case parse::construct::Construct::FuncDecl: {
+      handle_func_decl(
+        line,
+        indent_lvl,
+        indent_width,
+        line_offset,
+        line_pos,
+        reread_line,
+        last_pos
+      );
+      break;
+    }
+    case parse::construct::Construct::Statement: {
+      functions::substitute_execute(line, vars);
+      break;
+    }
+    case parse::construct::Construct::ShellCmd: {
+      handle_shell_cmd(line);
+      break;
+    }
+    case parse::construct::Construct::Expression: {
+      if (line.empty()) {
+        break;
+      }
+
+      throw errors::InterpreterError {errors::ErrInfo {.msg {std::format(
+        "Out-of-context expression (like '{}') not allowed!",
+        util::string::trimmed_view(line)
+      )}}};
+    }
+    default:
+      throw errors::InterpreterError {errors::ErrInfo {
+        .msg {std::format(
+          "Not yet implemented (1): {} ... Contents: {}",
+          parse::construct::to_string(parse::construct::determine_construct(line)),
+          line
+        )},
+      }};
+  }
+}
+
+void Interpreter::handle_assignment(std::string_view line) {
+  auto [lhs, rhs] = parse::parse_assignment(line);
+  if (!std::all_of(lhs.begin(), lhs.end(), parse::is_identifier_char)) {
+    throw errors::InterpreterError {errors::ErrInfo {
+      .msg {"Error for assignment: left hand side contains invalid chars!"}
+    }};
+  }
+
+  switch (parse::construct::determine_construct(rhs)) {
+    case parse::construct::Construct::Expression: {
+      rhs = parse::substitute(rhs, vars);
+      rhs = expression::evaluate(rhs);
+      auto it {vars.find(rhs)};
+
+      if (it != vars.end()) {
+        vars[lhs] = it->second;
+      } else {
+        vars[lhs] = rhs;
+      }
+
+      break;
+    }
+    case parse::construct::Construct::ShellCmd: {
+      vars[lhs] = handle_shell_cmd(rhs);
+      break;
+    }
+    default: {
+      throw errors::InterpreterError {errors::ErrInfo {
+        .msg {std::format(
+          "Not yet implemented (2): {} ... Contents: {}",
+          parse::construct::to_string(parse::construct::determine_construct(line)),
+          line
+        )},
+      }};
+    }
+  }
+}
+
+void Interpreter::handle_condition(
+  std::string& line,
+  std::size_t indent_lvl,
+  std::size_t indent_width,
+  std::size_t& line_offset,
+  std::size_t& line_pos,
+  bool& reread_line,
+  std::ifstream::pos_type& last_pos
+) {
+  std::size_t base_indent_lvl {indent_lvl};
+  std::string condition {parse::parse_condition(line)};
+  condition = parse::substitute(condition, vars);
+  std::string cond_result {expression::evaluate(condition)};
+
+  while (
+    cond_result == "false"
+    && nextline_check_indent(file, line, indent_lvl, indent_width)
+  ) {
+    condition = parse::parse_condition(line, parse::keywords::else_condition);
+    if (condition.empty()) {
+      condition = parse::parse_condition(line, parse::keywords::end_condition);
+    }
+
+    if (!condition.empty()) {
+      condition = parse::substitute(condition, vars);
+      cond_result = expression::evaluate(condition);
+    } else if (indent_lvl < base_indent_lvl) {
+      reread_line = true;
+      break;
+    }
+
+    ++line_pos;
+    last_pos = file.tellg();
+  }
+
+  while (
+    nextline_check_indent(file, line, indent_lvl, indent_width)
+    && (indent_lvl > base_indent_lvl || line.empty())
+  ) {
+    ++line_pos;
+    last_pos = file.tellg();
+    handle_line(
+      line,
+      indent_lvl,
+      indent_width,
+      line_offset,
+      line_pos,
+      reread_line,
+      last_pos
+    );
+  }
+
+  ++line_pos;
+  if (
+    parse::parse_condition(line, parse::keywords::else_condition).empty()
+    && parse::parse_condition(line, parse::keywords::end_condition).empty()
+  ) {
+    reread_line = true;
+    return;
+  }
+
+  last_pos = file.tellg();
+  while (
+    nextline_check_indent(file, line, indent_lvl, indent_width)
+    && (indent_lvl >= base_indent_lvl || line.empty())
+  ) {
+    if (
+      indent_lvl <= base_indent_lvl
+      && parse::parse_condition(line, parse::keywords::else_condition).empty()
+      && parse::parse_condition(line, parse::keywords::end_condition).empty()
+    ) {
+      reread_line = true;
+      return;
+    }
+
+    ++line_pos;
+    last_pos = file.tellg();
+  }
+}
+
+void Interpreter::handle_func_decl(
+  std::string& line,
+  std::size_t indent_lvl,
+  std::size_t indent_width,
+  std::size_t& line_offset,
+  [[maybe_unused]] std::size_t& line_pos,
+  bool& reread_line,
+  std::ifstream::pos_type& last_pos
+) {
+  std::vector func_def_lines {line};
+  std::size_t base_indent_lvl {indent_lvl};
+
+  while (nextline_check_indent(file, line, indent_lvl, indent_width)) {
+    if (line.empty()) {
+      ++line_offset;
+      last_pos = file.tellg();
+      continue;
+    }
+
+    if (indent_lvl <= base_indent_lvl) {
+      reread_line = true;
+      break;
+    }
+
+    ++line_offset;
+    func_def_lines.push_back(line);
+    last_pos = file.tellg();
+  }
+
+  functions::def_func(func_def_lines);
+}
+
+std::string Interpreter::handle_shell_cmd(std::string& line) {
+  line = util::string::strip_circumfix(line, parse::types::shell_cmd_delim);
+  line = parse::interpolate(line, vars);
+  return shell::execute({line}, xtrace);
 }
 } // namespace worm

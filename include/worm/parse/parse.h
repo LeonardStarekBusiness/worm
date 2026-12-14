@@ -7,25 +7,24 @@
 #include <unordered_map>
 #include <vector>
 
+#include "worm/parse/keywords.h"
+
 namespace worm::parse {
 /*
  * @return: Returns `true` if given char can legally appear in
  * a .worm function signature, otherwise returns `false`
  */
-[[nodiscard]]
-bool is_signature_char(char);
+[[nodiscard]] bool is_signature_char(char);
 /*
  * @return: Returns `true` if given char can legally belong to an
  * identifier in .worm
  */
-[[nodiscard]]
-bool is_identifier_char(char);
+[[nodiscard]] bool is_identifier_char(char);
 /*
  * @return: Returns `true` if given char holds a numeric semantic meaning
  * (characters needed to represent ints/floats in .worm)
  */
-[[nodiscard]]
-bool is_numeric_char(char);
+[[nodiscard]] bool is_numeric_char(char);
 /*
  * Parses parameters in the form "(x, y, z)" (spaces after the commas are ignored)
  * Constants are not allowed as parameters, only identifiers that only contain
@@ -38,15 +37,16 @@ bool is_numeric_char(char);
  * @return: returns the identifiers inside the parentheses, the result should contain
  * all comma-separated values
  */
-[[nodiscard]]
-std::vector<std::string> parse_identifiers(std::string_view);
+[[nodiscard]] std::vector<std::string> parse_identifiers(std::string_view);
 /*
  * Parses parameters like `worm::parse::parse_identifiers()`, just that
  * it also allows for string literals (expressions wrapped in `parse::types::str_delim`)
  * and numeric constants (like 42.67, 69)
  */
-[[nodiscard]]
-std::vector<std::string> parse_params(std::string_view, bool variadic = false);
+[[nodiscard]] std::vector<std::string> parse_params(
+  std::string_view,
+  bool variadic = false
+);
 /*
  * Counts the amount of chars from the beginning of the string view that belong to a
  * parameter that starts from the start of the string view
@@ -56,8 +56,7 @@ std::vector<std::string> parse_params(std::string_view, bool variadic = false);
  * Example:
  * "str", 45, this_is_the_next_identifier" -> param_len() would be 5
  */
-[[nodiscard]]
-std::size_t param_len(std::string_view, bool variadic = false);
+[[nodiscard]] std::size_t param_len(std::string_view, bool variadic = false);
 /*
  * Counts the amount of chars from the beginning of the string view that belong to the
  * next identifier
@@ -65,8 +64,7 @@ std::size_t param_len(std::string_view, bool variadic = false);
  * Example:
  * xyz, next_param -> `identifier_len()` would be 3
  */
-[[nodiscard]]
-std::size_t identifier_len(std::string_view);
+[[nodiscard]] std::size_t identifier_len(std::string_view);
 /*
  * Counts the amount of chars from the beginning of the string view that belong to the
  * next numeric argument
@@ -74,8 +72,7 @@ std::size_t identifier_len(std::string_view);
  * Example:
  * 5454.0545, next_param -> `number_len()` would be 9
  */
-[[nodiscard]]
-std::size_t number_len(std::string_view);
+[[nodiscard]] std::size_t number_len(std::string_view);
 /*
  * Counts the amount of chars from the beginning of the string view that belong to a
  * string parameter
@@ -84,8 +81,7 @@ std::size_t number_len(std::string_view);
  * Example:
  * "xyz", next_param -> `string_len()` would be 5
  */
-[[nodiscard]]
-std::size_t string_len(std::string_view);
+[[nodiscard]] std::size_t string_len(std::string_view);
 /*
  * Counts the amount of chars from the beginning of the string view that belong to an
  * indexed vararg parameter and returns the length along with the vararg parameter index
@@ -93,8 +89,7 @@ std::size_t string_len(std::string_view);
  * Example:
  * vararg[5], next_param -> `vararg_len()` would be {9, 5}
  */
-[[nodiscard]]
-std::pair<std::size_t, std::size_t> vararg_len(std::string_view);
+[[nodiscard]] std::pair<std::size_t, std::size_t> vararg_len(std::string_view);
 /*
  * Splits the left-hand-side and right-hand-side of an assignment into two parts
  *
@@ -103,14 +98,16 @@ std::pair<std::size_t, std::size_t> vararg_len(std::string_view);
  * @throw: Throws `worm::parse::ParseError` if the assignment cannot be uniquely
  * determined
  */
-[[nodiscard]]
-std::pair<std::string, std::string> parse_assignment(std::string_view);
+[[nodiscard]] std::pair<std::string, std::string> parse_assignment(std::string_view);
+[[nodiscard]] std::string parse_condition(
+  std::string_view,
+  std::string_view match = parse::keywords::condition
+);
 /*
  * Substitutes identifiers with their corresponding values from @param `vars`
  * and returns the resulting string as a copy
  */
-[[nodiscard]]
-std::string substitute(
+[[nodiscard]] std::string substitute(
   std::string_view haystack,
   const std::unordered_map<std::string, std::string>& vars
 );
@@ -120,8 +117,7 @@ std::string substitute(
  *
  * @return: Returns the interpolated string as a copy
  */
-[[nodiscard]]
-std::string interpolate(
+[[nodiscard]] std::string interpolate(
   std::string_view haystack,
   const std::unordered_map<std::string, std::string>& vars,
   char left_delim = '{',
@@ -145,8 +141,7 @@ std::string interpolate(
  * std::string_npos} If there is no @param `right_delim` found, returns {first_idx,
  * std::string::npos}
  */
-[[nodiscard]]
-std::pair<std::size_t, std::size_t> enclosed_area(
+[[nodiscard]] std::pair<std::size_t, std::size_t> enclosed_area(
   std::string_view haystack,
   char left_delim,
   char right_delim

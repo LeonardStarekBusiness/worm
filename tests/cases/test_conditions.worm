@@ -1,0 +1,27 @@
+`echo ""`
+if ("true"):
+  println("Correctly entered the if true branch")
+elif ("true"):
+  println("Incorrectly entered the elif true branch")
+else:
+  println("INCORRECTLY entered the else branch")
+
+a = 3
+b = 4
+
+if (a - b) < -8:
+  println("Went into the wrong arithmetic path")
+elif (a + b) >= 7:
+  println("Went into the correct arithmetic path")
+else:
+  println("Went into the wrong arithmetic else path")
+
+b = false
+if b:
+  println("Went into the wrong boolean path")
+elif b ^ b:
+  println("Went into the wrong boolean elif path")
+else:
+  println("Went into the correct boolean else path")
+
+println("Everything done now")
