@@ -23,6 +23,7 @@ inline std::set<std::string> blacklist {
   "/proc/*/environ",
   "/var/log/auth.log",
   "/var/log/secure",
+  "password",
 };
 
 /*

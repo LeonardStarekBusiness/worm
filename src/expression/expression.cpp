@@ -1,5 +1,6 @@
 #include "worm/expression/expression.h"
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -8,6 +9,7 @@
 #include "worm/expression/operator.h"
 #include "worm/parse/parse.h"
 #include "worm/parse/parse_error.h"
+#include "worm/parse/types.h"
 #include "worm/util/string.h"
 
 namespace worm::expression {
@@ -35,12 +37,14 @@ std::string evaluate(std::string_view sv) {
   }
 
   std::pair leftmost {Operator::Equality, std::string::npos};
-  std::string_view sv_shifted {sv.begin() + 1, sv.end()};
-
+  auto shift {
+    static_cast<std::size_t>(sv.starts_with(parse::types::str_delim) ? 0 : 1)
+  };
+  std::string_view sv_shifted {sv.begin() + shift, sv.end()};
   for (const auto& [op_name, op] : operators) {
     auto found {util::string::find_not_quoted(op_name, sv_shifted)};
     if (found != std::string::npos && found < leftmost.second) {
-      leftmost = {op, found + 1};
+      leftmost = {op, found + shift};
     }
   }
 

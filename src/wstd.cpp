@@ -39,7 +39,7 @@ std::string read_pipe_to_string(int fd) {
 namespace worm::wstd {
 void print_n(const std::vector<std::string>& params) {
   for (const auto& str : params) {
-    std::cout << util::string::strip_circumfix(str, '"');
+    std::cout << util::string::strip_circumfix(str, parse::types::str_delim);
   }
 }
 
@@ -49,7 +49,7 @@ void println_n(const std::vector<std::string>& params) {
   }
 
   for (const auto& str : params) {
-    std::cout << util::string::strip_circumfix(str, '"') << '\n';
+    std::cout << util::string::strip_circumfix(str, parse::types::str_delim) << '\n';
   }
 }
 
@@ -62,8 +62,10 @@ void printkvln_n(const std::vector<std::string>& params) {
   }
 
   for (std::size_t i {0}; i + 1 < params.size(); i += 2) {
-    std::cout << util::string::strip_circumfix(params[i], '"') << ": "
-              << util::string::strip_circumfix(params[i + 1], '"') << '\n';
+    std::cout << util::string::strip_circumfix(params[i], parse::types::str_delim)
+              << ": "
+              << util::string::strip_circumfix(params[i + 1], parse::types::str_delim)
+              << '\n';
   }
 }
 

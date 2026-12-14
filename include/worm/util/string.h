@@ -32,7 +32,7 @@ void trim(std::string&, bool (*should_strip)(char) = isspace);
  * If the provided string is not wrapped at the front AND back with @param target,
  * this function returns a view of the unchanged input string
  */
-[[nodiscard]] std::string_view strip_circumfix(const std::string&, char target);
+[[nodiscard]] std::string_view strip_circumfix(std::string_view, char target);
 /*
  * Provides a view with any repeated sequence of @param `target` removed from
  * the back of the string

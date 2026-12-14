@@ -58,12 +58,12 @@ std::string_view trimmed_view(std::string_view sv) {
   return std::string_view {start, end_incl.base()};
 }
 
-std::string_view strip_circumfix(const std::string& s, char target) {
-  if (s.empty() || s.front() != target || s.back() != target) {
-    return s;
+std::string_view strip_circumfix(std::string_view sv, char target) {
+  if (sv.empty() || sv.front() != target || sv.back() != target) {
+    return sv;
   }
 
-  return {s.begin() + 1, s.end() - 1};
+  return {sv.begin() + 1, sv.end() - 1};
 }
 
 bool contains_keyword(

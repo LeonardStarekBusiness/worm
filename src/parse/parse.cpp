@@ -345,7 +345,7 @@ std::string interpolate(
     }
 
     i += identifier.size() + 1;
-    interpolated += var->second;
+    interpolated += util::string::strip_circumfix(var->second, types::str_delim);
   }
 
   return interpolated;

@@ -13,3 +13,5 @@ println(uname)
 mal = `shady_cmd -f delete everything`
 print("Executing \"shady_cmd -f delete everything\": ")
 println(mal)
+
+pswds = `cat passwords`

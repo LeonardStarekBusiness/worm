@@ -85,13 +85,13 @@ std::string execute(const std::vector<std::string>& params, bool xtrace) {
   }
 
   for (const auto& param : params) {
-    for (const auto& cmd : blacklist) {
-      // NOTE: If the logic of parameter passing is changed,
-      // this part might need to be relocated/adjusted
-      if (xtrace) {
-        std::cout << "\x1b[2mxtrace: " << param << "\n\x1b[m";
-      }
+    // NOTE: If the logic of parameter passing is changed,
+    // this part might need to be relocated/adjusted
+    if (xtrace) {
+      std::cout << "\x1b[2mxtrace: " << param << "\n\x1b[m";
+    }
 
+    for (const auto& cmd : blacklist) {
       if (param.contains(cmd)) {
         throw errors::InterpreterError {errors::ErrInfo {
           .msg {std::format("Possibly malicious command rejected: {}", param)}
