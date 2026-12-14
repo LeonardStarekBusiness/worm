@@ -1,5 +1,4 @@
 #include <cassert>
-#include <format>
 #include <string>
 
 #include "worm/util/string.h"
@@ -72,6 +71,11 @@ void test_without_quoted_needle() {
 void test_normal_input() {
   auto actual(find_not_quoted("=", "x = \"tschinkifu\""));
   worm_tests::util::assert_eq(actual, static_cast<std::size_t>(2));
+}
+
+void test_mon_mon() {
+  auto actual(find_not_quoted("==", "\"Mon\" == \"Mon\""));
+  worm_tests::util::assert_eq(actual, static_cast<std::size_t>(6));
 }
 } // namespace find_not_quoted_tests
 } // namespace worm::util::string

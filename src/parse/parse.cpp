@@ -195,7 +195,10 @@ std::pair<std::size_t, std::size_t> vararg_len(std::string_view sv) {
 
 std::pair<std::string, std::string> parse_assignment(std::string_view sv) {
   auto pos {util::string::find_not_quoted(keywords::assignment, sv)};
-  if (pos == std::string::npos || !pos) {
+  if (
+    pos == std::string::npos || !pos
+    || (pos + 1 < sv.size() && sv[pos + 1] == keywords::equality.front())
+  ) {
     return {"", ""};
   }
 

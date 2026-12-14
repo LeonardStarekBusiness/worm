@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstddef>
+#include <iostream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -140,7 +141,7 @@ std::size_t find_not_quoted(std::string_view needle, std::string_view haystack) 
     bool early_break {false};
     std::size_t j {1};
 
-    while (!early_break && j < needle.size()) {
+    while (!early_break && j + i < needle.size()) {
       if (haystack[i + j] != needle[j]) {
         early_break = true;
       }

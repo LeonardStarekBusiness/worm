@@ -162,6 +162,10 @@ std::string execute(const std::vector<std::string>& params, bool xtrace) {
     }
   }
 
+  if (output.ends_with('\n')) {
+    output.pop_back();
+  }
+
   return output;
 }
 } // namespace worm::shell

@@ -1,0 +1,8 @@
+date = `date`
+weekday = `printf '{date}' | awk '\{print $1}'`
+
+print("Is today a Monday? ")
+if weekday == "Mon":
+  println("yes")
+else:
+  println("", weekday, "Mon")

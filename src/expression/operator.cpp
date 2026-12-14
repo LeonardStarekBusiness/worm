@@ -13,12 +13,12 @@
 
 namespace worm::expression {
 std::string evaluate(std::string_view lop, Operator op, std::string_view rop) {
+  lop = util::string::strip_circumfix(lop, parse::types::str_delim);
+  rop = util::string::strip_circumfix(rop, parse::types::str_delim);
+
   if (op == Operator::Equality || op == Operator::Inequality) {
     return to_string(op == Operator::Equality ? lop == rop : lop != rop);
   }
-
-  lop = util::string::strip_circumfix(lop, parse::types::str_delim);
-  rop = util::string::strip_circumfix(rop, parse::types::str_delim);
 
   if (
     (lop == parse::keywords::true_constant || lop == parse::keywords::false_constant)
