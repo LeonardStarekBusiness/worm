@@ -6,6 +6,7 @@
 #include <deque>
 #include <fstream>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -19,6 +20,36 @@ public:
   void run();
 
 private:
+  void handle_line(
+    std::string& line,
+    std::size_t indent_lvl,
+    std::size_t indent_width,
+    std::size_t& line_offset,
+    std::size_t& line_pos,
+    bool& reread_line,
+    std::ifstream::pos_type& last_pos
+  );
+  void handle_assignment(std::string_view line);
+  void handle_condition(
+    std::string& line,
+    std::size_t indent_lvl,
+    std::size_t indent_width,
+    std::size_t& line_offset,
+    std::size_t& line_pos,
+    bool& reread_line,
+    std::ifstream::pos_type& last_pos
+  );
+  void handle_func_decl(
+    std::string& line,
+    std::size_t indent_lvl,
+    std::size_t indent_width,
+    std::size_t& line_offset,
+    std::size_t& line_pos,
+    bool& reread_line,
+    std::ifstream::pos_type& last_pos
+  );
+  std::string handle_shell_cmd(std::string& line);
+
   /*
    * Command-line arguments passed to the interpreter
    */

@@ -235,6 +235,23 @@ std::pair<std::string, std::string> parse_assignment(std::string_view sv) {
   return {lhs, rhs};
 }
 
+std::string parse_condition(std::string_view sv, std::string_view match) {
+  auto trimmed {util::string::trimmed_view(sv)};
+  if (!trimmed.starts_with(match) || !trimmed.ends_with(':')) {
+    return "";
+  }
+
+  if (match == parse::keywords::end_condition) {
+    return std::string {keywords::true_constant};
+  }
+
+  std::string result {util::string::trimmed_view(
+    std::string_view {trimmed.begin() + match.size(), trimmed.end() - 1}
+  )};
+
+  return result;
+}
+
 std::string substitute(
   std::string_view haystack,
   const std::unordered_map<std::string, std::string>& vars

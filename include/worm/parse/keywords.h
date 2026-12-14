@@ -6,6 +6,8 @@
 namespace worm::parse::keywords {
 inline constexpr std::string_view func_decl {"func"};
 inline constexpr std::string_view condition {"if"};
+inline constexpr std::string_view else_condition {"elif"};
+inline constexpr std::string_view end_condition {"else"};
 /* It must hold that `is_identifier_char(vararg[0]) == true` */
 inline constexpr std::string_view vararg {"vararg"};
 inline constexpr std::string_view assignment {"="};

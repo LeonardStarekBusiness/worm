@@ -32,6 +32,8 @@ Construct determine_construct(std::string_view line) {
 
   static const Triplet map[] {
     {keywords::condition, Construct::Condition, true},
+    {keywords::else_condition, Construct::Condition, true},
+    {keywords::end_condition, Construct::Condition, true},
     {keywords::func_decl, Construct::FuncDecl, true},
   };
 

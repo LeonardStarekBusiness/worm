@@ -31,7 +31,7 @@ std::string evaluate(std::string_view lop, Operator op, std::string_view rop) {
       case Operator::LogicalAnd: return to_string(lop_bool && rop_bool);
       case Operator::LogicalOr: return to_string(lop_bool || rop_bool);
       case Operator::LogicalXOR: return to_string(lop_bool ^ rop_bool);
-      default:
+      default: break;
     }
   }
 
